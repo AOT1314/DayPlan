@@ -79,16 +79,20 @@ footer .active{color:var(--accent);background:var(--tint)}footer svg{width:22px;
 <label><input style="display:inline;width:auto" type=checkbox id=roll onchange="db.roll=this.checked;save()"> 自动顺延单次学习安排</label>
 <small>结束 10 分钟后仍未勾选，按剩余时间重新排。课程等固定安排可在编辑中关闭顺延。自动任务遵守原截止时间。</small><hr><h2>下一场考试</h2><form onsubmit="db.exam={name:$('exam').value,day:$('examDay').value};save();return false"><input id=exam placeholder="考试名称" required><input type=date id=examDay required><button>保存倒计时</button><button type=button onclick="delete db.exam;save()">清除</button></form><p id=countdown></p><hr><button onclick="settings()">调整作息</button> <button onclick="backup()">导出备份</button> <button onclick="$('upload').click()">导入任务 / 恢复</button><input hidden type=file id=upload accept=".json" onchange="restore(this)"><p class=muted>未连接时仅在本机保存。换设备前请确认同步成功或导出备份。</p></section><section id="helper" hidden>
 <h2>✦ 规划助手</h2>
-<p class=muted>在手机上配合 ChatGPT 使用。只分享你确认复制的内容，日程修改前会先预览。</p>
-<label>想怎么安排？<textarea id="wish" rows="3" maxlength="1600" placeholder="下午临时有事，把今天的学习挪到晚上，给我留一小时休息。"></textarea></label>
-<div class=row><select id="spanDays"><option value="1">今天</option><option value="2" selected>今明两天</option><option value="7">未来七天</option></select><button onclick="makePrompt()">生成提问</button></div>
+<p class=muted>本地 AI 识别任务类别、匹配要移动的学习安排，排程程序找空档。确认前不会修改日程。</p>
+<label>想怎么安排？<textarea id="wish" rows="3" maxlength="1600" placeholder="明天上午复习链表50分钟；明天下午跑步30分钟"></textarea></label>
+<p class=muted>每项写明日期，用分号分隔。支持今天、明天、后天和七天内的星期。未写日期默认今天，未写时长会估算。只移动未来可调整的单次学习任务。</p>
+<button onclick="$('wish').value='明天上午复习链表50分钟；明天下午跑步30分钟'">试试新增</button> <button onclick="$('wish').value='把英语听力移到明天晚上'">试试改期</button>
+<button class=blue id=localGo style="width:100%;margin:12px 0" onclick="localPlan()">用本地 AI 排程</button>
+<p class=muted id=localStatus role=status>首次从 Hugging Face 和 jsDelivr 下载约 36 MB 模型及运行文件，建议使用 Wi-Fi。模型为 BGE-small-zh-v1.5，日程文本在本机处理。</p>
+<details style="margin:14px 0"><summary>通过 ChatGPT 处理复杂需求</summary><div class=row><select id="spanDays"><option value="1">今天</option><option value="2" selected>今明两天</option><option value="7">未来七天</option></select><button onclick="makePrompt()">生成提问</button></div>
 <div id="handoff" hidden><label>将要分享的内容，可编辑<textarea id="promptText" rows="7"></textarea></label>
 <button class=blue onclick="copyPlan()">复制提问</button>　<a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">打开 ChatGPT ↗</a><p class=muted id="copyTip"></p></div>
 <hr><b>导入 ChatGPT 的建议</b>
 <p class=muted>将提问粘贴到 ChatGPT 并发送，再把回复中的 JSON 复制回来。也可以直接切回 ChatGPT App。</p>
 <textarea id="answer" rows="4" spellcheck="false" placeholder="在这里粘贴回复" oninput="clearPreview()"></textarea>
 <button onclick="previewAI()">预览调整</button>
-<div id="proposals"></div><button class=blue hidden id="applyPlan" onclick="acceptAI()">确认写入日程</button><p id="aiNote" role=status></p>
+</details><div id="proposals"></div><button class=blue hidden id="applyPlan" onclick="acceptAI()">确认写入日程</button><p id="aiNote" role=status></p>
 </section></aside></div>
 <p id=status></p><footer><button onclick="tab(0)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M7 3v4m10-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg>日程</button><button onclick="tab(1)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l2 2 3-4M12 6h8M4 13l2 2 3-4m3 2h8M4 20h16"/></svg>任务</button><button style="order:2" onclick="tab(2)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0M10 2h4m-2 4V2m0 12 4-4"/></svg>专注</button><button style="order:3" onclick="tab(3)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0Z"/></svg>我的</button><button onclick="tab(4)" style="order:1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 2 13Q9 12 10 3ZM19 2v6m-3-3h6"/></svg>助手</button></footer><dialog id=modal><form id=form></form></dialog>
 <script>
@@ -571,6 +575,139 @@ let previewState=''
 function clearPreview(){
 previewState='';$('proposals').textContent='';$('aiNote').textContent='';$('applyPlan').hidden=true
 }
+let brain,loadingAI=false
+const statusAI=s=>$('localStatus').textContent=s
+const runtimeRoot='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
+const modelRoot='https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/75c43b069aac4d136ba6bc1122f995fedcfd2781/'
+async function aiFile(url,expected){
+let cache
+try{cache=await caches.open('dayplan-embed-1')}catch{}
+let r=await cache?.match(url),fresh=!r
+if(!r)r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(150000)})
+if(!r.ok)throw Error('模型资源暂不可用')
+let b=await r.arrayBuffer()
+let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),i=>i.toString(16).padStart(2,'0')).join('')
+if(hash!==expected){await cache?.delete(url);throw Error('模型文件校验失败，请重试')}
+if(fresh&&cache)try{await cache.put(url,new Response(b))}catch{}
+return b
+}
+async function initBrain(){
+statusAI('正在下载或读取本机模型，首次约 36 MB…')
+let [js,mod,wasm,vocab,weights]=await Promise.all([
+aiFile(runtimeRoot+'ort.wasm.min.mjs','6ef726f355b791129f7ddf3f62e7877a16b9b777abe87004b8ab306e6b9cf265'),
+aiFile(runtimeRoot+'ort-wasm-simd-threaded.mjs','30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8'),
+aiFile(runtimeRoot+'ort-wasm-simd-threaded.wasm','71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4'),
+aiFile(modelRoot+'vocab.txt','45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c'),
+aiFile(modelRoot+'onnx/model_quantized.onnx','15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc')])
+statusAI('正在启动中文语义模型…')
+const uri=b=>URL.createObjectURL(new Blob([b],{type:'text/javascript'}))
+let ort=await import(uri(js))
+ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths={mjs:uri(mod),wasm:uri(wasm)};ort.env.wasm.wasmBinary=wasm
+let session=await ort.InferenceSession.create(new Uint8Array(weights),{executionProviders:['wasm']})
+return encoder(ort,session,new TextDecoder().decode(vocab))
+}
+function encoder(ort,session,vocab){
+let ids=new Map(vocab.split(/\r?\n/).map((s,i)=>[s,i])),vectors=new Map()
+return async function embed(text){
+if(vectors.has(text))return vectors.get(text)
+let words=text.match(/[a-zA-Z0-9]+|[^\s]/gu)||[],tokens=[101]
+for(let w of words){
+for(let i=0;i<w.length;){
+let j=w.length,id
+while(j>i){id=ids.get((i?'##':'')+w.slice(i,j));if(id!=null)break;j--}
+tokens.push(id??100);i=Math.max(i+1,j)
+}
+if(tokens.length>62)break
+}
+tokens=tokens.slice(0,63);tokens.push(102)
+const tensor=a=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),[1,a.length])
+let out=await session.run({input_ids:tensor(tokens),attention_mask:tensor(tokens.map(()=>1)),token_type_ids:tensor(tokens.map(()=>0))})
+let hidden=out.last_hidden_state,v=hidden.data.slice(0,hidden.dims[2]),norm=Math.hypot(...v)||1
+let result=v.map(n=>n/norm)
+if(vectors.size>200)vectors.clear()
+vectors.set(text,result);return result
+}
+}
+async function nearest(query,options){
+let v=await brain(query),best=-1,index=0
+for(let i=0;i<options.length;i++){
+let other=await brain(options[i]),score=other.reduce((n,x,j)=>n+x*v[j],0)
+if(score>best){best=score;index=i}
+}
+return index
+}
+const aiKinds=['学习复习功课、备考、完成作业和练习题','体育锻炼、跑步、健身、打球','生活家务、洗衣服、买东西、打扫房间','娱乐休息、看电影、玩游戏、放松','和朋友见面、聚会、聚餐、社交']
+function aiParse(text){
+if(/取消|删除|清空|不要|别排|重新安排|重新规划|怎么办|怎么安排|几点|[？?]/.test(text))throw Error('本地助手目前支持新增、改期。复杂重排或问答请使用下方 ChatGPT 入口。')
+let s=text.replaceAll('：',':').replace(/半个?小时/g,'30分钟').replace(/([一两二三四五六七八九十])个?小时/g,(_,v)=>('〇一二三四五六七八九十'.indexOf(v==='两'?'二':v))+'小时').replace(/(\d+)个小时/g,'$1小时')
+let k=/后天/.test(s)?2:/明天|明早|明晚/.test(s)?1:0
+let wd=s.match(/(下)?周([一二三四五六日天])/)
+if(wd){let w=(new Date().getDay()+6)%7;k='一二三四五六日'.indexOf(wd[2].replace('天','日'))-w+(wd[1]?7:0);if(k<0)k+=7}
+if(k>6)throw Error('本地助手仅安排未来七天，请缩短日期范围。')
+let [a,b,c,d,e,f,g]=db.hours.map(mins),start=a,end=g
+let evening=/晚上|今晚|明晚|夜里/.test(s),pm=/下午/.test(s),am=/早上|上午|明早|清晨/.test(s)
+let exact=s.match(/(\d{1,2})(?::(\d{2})|点(半)?)/)
+let ddl=/截止|之前|以前|点前|:\d\d前|DDL/i.test(s)
+if(exact){
+let hr=+exact[1],min=exact[3]?30:+(exact[2]||0)
+if((pm||evening)&&hr<12)hr+=12
+if(hr>23||min>59)throw Error('请检查时间')
+if(ddl)end=hr*60+min;else start=hr*60+min
+}else if(evening)start=f;else if(pm){start=d;end=e}else if(am)end=b
+let name=s.replace(/今天|明天|后天|今晚|明晚|明早|下?周[一二三四五六日天]|上午|下午|晚上|早上|清晨|夜里|\d{1,2}(:\d{2}|点半?)|\d+(\.\d+)?\s*(分钟|小时)|请帮我|帮我|安排一下|安排|之前|以前|截止|移到|挪到|推迟到|改到|调整到|DDL/gi,' ').replace(/^[把将前\s]+|\s+$/g,'').trim()
+if(!name)throw Error('请补充任务名称')
+return {k,name,start,end,move:/移到|挪到|推迟到|改到|调整到/.test(s),exact:!!exact&&!ddl,m:estimate(s)}
+}
+async function localPlan(){
+if(loadingAI)return
+let input=$('wish').value.trim()
+if(!input)return statusAI('先输入想做的事，例如「明天上午复习链表 50 分钟」。')
+let lines=input.split(/[，,；;。\n]+/).map(s=>s.trim()).filter(Boolean)
+if(lines.length>10)return statusAI('一次最多安排 10 项任务。')
+loadingAI=true;$('localGo').disabled=true;clearPreview();$('answer').value=''
+try{
+let specs=lines.map(aiParse)
+if(!brain)brain=await initBrain()
+let result=[],reserved=[],used=new Set(),before=JSON.stringify(db)
+let [a,b,c,d,e,f,g]=db.hours.map(mins)
+for(let t of specs){
+statusAI('正在理解「'+t.name+'」…')
+let day=date(t.k),name=t.name,cat,from,m=t.m
+if(t.move){
+let opts=db.tasks.filter(x=>x.cat==='学习'&&x.movable!==false&&x.time&&x.rep==='单次'&&!x.days.includes(x.day)&&x.day+' '+x.time>date()+' '+fmt(now())&&x.day<=date(6)&&!used.has(x))
+if(!opts.length)throw Error('没有可移动的未来单次学习安排。固定课程保持原样。')
+let subset=opts.filter(x=>x.name.includes(name));if(subset.length)opts=subset;else if(!opts.some(x=>Array.from(name).some(ch=>x.name.includes(ch))))throw Error('没有找到名称相关的学习任务，请写出原任务的关键词。')
+let chosen=opts[await nearest(name,opts.map(x=>x.name))]
+name=chosen.name;cat=chosen.cat;from=chosen.day+' '+chosen.time;m=chosen.m;used.add(chosen)
+}else{
+cat=cats[await nearest(name,aiKinds)]
+if(/复习|练习|作业|背诵|学习|刷题|听力|考试|英语|线代|微积分|链表|数学/.test(name))cat='学习'
+}
+if(m>540)throw Error('请把超过 9 小时的任务分开安排')
+let blocks=[[0,a],[b,d],[e,f],[g,1440]]
+for(let x of db.tasks)if(x.time&&occurs(x,day)&&!used.has(x))blocks.push([mins(x.time),mins(x.time)+x.m])
+for(let x of reserved)if(x.day===day)blocks.push([x.s,x.end+10])
+blocks.sort((x,y)=>x[0]-y[0])
+let pos=Math.max(t.start,t.exact?0:480,t.k?0:Math.ceil((now()+1)/5)*5),first=true
+if(t.exact&&pos!==t.start)throw Error(name+' 的时间已经过去')
+while(m>0){
+let n=from||cat!=='学习'?m:Math.min(m,50)
+if(!from&&cat==='学习'&&m>50&&m<65)n=m-15
+for(let [s,end] of blocks)if(pos<end&&pos+n>s)pos=end
+if((first&&t.exact&&pos!==t.start)||pos+n>t.end)throw Error('「'+name+'」在指定时间放不下。请换个时段或缩短时长。')
+result.push({name,day,time:fmt(pos),m:n,cat,from})
+reserved.push({day,s:pos,end:pos+n})
+m-=n;pos+=n+10;first=false
+}
+}
+if(before!==JSON.stringify(db)||$('wish').value.trim()!==input)throw Error('内容已变化，请重新生成。')
+$('answer').value=JSON.stringify({type:'dayplan-tasks',tasks:result},null,2)
+previewAI()
+statusAI('请核对任务名称和时间，确认后才会写入。')
+$('proposals').scrollIntoView({block:'center'})
+}catch(e){statusAI(!brain&&/fetch|network|wasm|import|load|session|memory|abort|timeout/i.test(e.message)?'模型加载失败，请检查网络、可用内存或改用下方 ChatGPT 方式。':e.message)}
+finally{loadingAI=false;$('localGo').disabled=false}
+}
 function makePrompt(){
 let wish=$('wish').value.trim()
 if(!wish){$('wish').focus();return}
@@ -620,7 +757,7 @@ function previewAI(){
 clearPreview()
 try{
 let p=proposal()
-$('proposals').innerHTML=p.changes.map(({item:t,from})=>'<div class=item><b>'+esc(t.name)+'<small style="display:block">'+(from?'移动 · '+esc(from)+' → ':'新增 · ')+t.day+' '+t.time+' · '+t.m+' 分钟</small></b></div>').join('')
+$('proposals').innerHTML=p.changes.map(({item:t,from})=>'<div class=item><b>'+esc(t.name)+'<small style="display:block">'+(from?'移动 · '+esc(from)+' → ':'新增 · ')+t.day+' '+t.time+' · '+t.m+' 分钟 · '+esc(t.cat)+'</small></b></div>').join('')
 $('aiNote').textContent='确认后自动任务将重新排程。'+p.missing.map(t=>t.name+' 尚缺 '+t.left+' 分钟').join('；')
 previewState=JSON.stringify([db,$('answer').value]);$('applyPlan').hidden=false
 }catch(e){$('aiNote').textContent=e instanceof SyntaxError?'未识别 JSON，请只复制完整代码块。':e.message}
