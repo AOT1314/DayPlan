@@ -61,13 +61,13 @@ footer .active{color:var(--accent);background:var(--tint)}footer svg{width:22px;
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--text:#e5ecfa;--dim:#abbad5;--paper:#182236;--glass:#182236f2;--soft:#222f47;--tint:#263d65;--line:#30405a;--accent:#accaff}body{background:#10192a}.hero{background:linear-gradient(110deg,#162859,#294c9a,#836394)}.hero>svg{opacity:.53}#replanResult{background:var(--tint)!important;color:var(--text)!important}#helper hr{border-color:var(--line)}}
 .hero>svg{width:75%;mask-image:linear-gradient(90deg,transparent,#000 60%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%)}.hero:before{background:linear-gradient(90deg,#152d6e99,#213f8880 53%,transparent 88%)}.hero h1{max-width:70%;text-shadow:0 1px 4px #1a307033}.hero .hint{text-shadow:0 1px 4px #1a307088}#history{margin:12px 0}#history summary{color:var(--dim);font-size:13px;padding:8px 0}.nextUp{border-top:1px solid #ffffff3b;margin-top:12px;padding-top:9px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:720px){.hero>svg{width:75%;opacity:.95}.hero h1{max-width:74%}.hero .heroAction{padding:7px 12px}.hero .hint{font-size:12px}}@media(max-width:380px){#energy{padding:6px 2px;max-width:84px;font-size:13px}.toolbar button{font-size:12px;padding:6px}.toolbar b{font-size:15px!important}.hero .hint{font-size:11px}.hero{padding:15px}.hero h1{font-size:19px}}#line .rest.live{border:0;color:var(--accent)}#line .live .block{background:var(--tint)}#line .block{overflow-wrap:anywhere}#line .item{scroll-margin:120px}#line .live .block button.grow{color:var(--accent)}</style><link rel=manifest href="manifest.webmanifest"><link rel=apple-touch-icon href="180.png">
 <meta name="theme-color" content="#e4ecff"><meta name="apple-mobile-web-app-capable" content="yes">
-<header><i>✓</i><b>DayPlan</b><button onclick="settings()">作息</button><button class=blue onclick="tab(1);$('q').focus()">＋ 新任务</button></header>
+<div hidden id=bellBanner role=alert style="position:fixed;top:10%;left:5%;width:90%;background:var(--paper);color:var(--text);border:2px solid var(--blue);padding:15px;border-radius:20px;z-index:10"><b id=bellText></b> <button onclick="$('bellBanner').hidden=true">知道了</button></div><header><i>✓</i><b>DayPlan</b><button onclick="settings()">作息</button><button class=blue onclick="tab(1);$('q').focus()">＋ 新任务</button></header>
 <section class=hero><svg viewBox="0 0 520 180" preserveAspectRatio="xMaxYMax slice"><defs><linearGradient id=g><stop stop-color="#849dec" stop-opacity="0"/><stop offset="1" stop-color="#dbd5ff"/></linearGradient></defs><circle cx="470" cy="66" r="29" fill="#fff7dc"/><path fill="url(#g)" d="M0 180Q115 165 205 91T520 133V180"/><path fill="#8396df" d="M90 180Q200 91 325 132T520 81V180"/><path fill="#536bc0" d="M190 180Q340 157 410 123T520 121V180"/><path fill="none" stroke="#364788" stroke-width="2" d="M280 48q7 -2 11 5q4 -8 12 -8M315 33q6 0 8 5q3 -6 9 -6"/></svg><div id=hero></div></section>
 <div class=grid><main><section><div class=row><b id=month></b><button onclick="shift(-7)">‹</button><button onclick="pick(0)">今天</button><button onclick="shift(7)">›</button></div><nav id=week></nav><div class="row toolbar"><b style="font-size:17px">日程</b><select id=energy aria-label="今日精力" onchange="db.energy=this.value;db.energyDate=date();db.base=now();off=0;save()"><option value="正常">精力·正常</option><option value="充沛">精力·充沛</option><option value="疲惫">精力·疲惫</option></select><button onclick="replan()">↻ 从现在重排</button></div><div id=replanResult hidden role=status style="background:#edf2ff;color:#27408b;border-radius:14px;padding:12px;margin:10px 0"><span id=replanText></span> <button id=undoPlan onclick="undoReplan()">撤销重排</button></div><details style="margin:6px 0 12px" class=muted><summary>排程规则与休息</summary>紧迫度 35% · 优先级 25% · 工作量与可用时间 20% · 精力与时段 10% · 学科交替 10%。时间紧张时优先保障较早截止的任务，争取提前 15 分钟完成。根据标题识别学科。自动任务每段最多 50 分钟，通常休息 10 分钟，累计约 100 分钟后休息 25 分钟。每天从剩余空档预留 60 分钟自由时间，优先保留晚间整段。固定安排不移动。</details><p id=notice class=muted></p><p id=warning></p><div id=line></div></section></main>
 <aside><section id=entry><h2>快速安排</h2><form onsubmit="quick();return false"><input required id=q placeholder="例如：完成 5 道 C 语言题"><label>截止时间（DDL）<input type=datetime-local required id=ddl></label><small id=estimate></small><button class=blue style="width:100%">自动排入日程</button></form><button style="width:100%;margin-top:10px" onclick="edit()">＋ 固定课程 / 自定义任务</button><button class=blue style="width:100%;margin-top:10px" onclick="courses()">导入课表</button></section>
 <section id=tasks><div class=row><b>任务清单</b><small id=count></small></div><progress id=bar></progress><div id=filters><button id=filter0 onclick="switchFilter(0)">全部</button><button id=filter1 onclick="switchFilter(1)">待办</button><button id=filter2 onclick="switchFilter(2)">课程</button></div><div id=list></div></section>
 <section id=focus><div class=row><b>专注计时</b><select id=lengths onchange="resetTimer()"><option>25</option><option>50</option><option>10</option><option>5</option></select> 分钟</div><select style="width:100%;margin-top:15px" id=subject></select><progress hidden id=elapsed value=0></progress><div class=dial id=dial><b id=clock>25:00</b></div><div class=row><button class=blue id=play onclick="timer()">开始</button><button onclick="resetTimer()">重置</button></div><p id=stats class=muted></p><small>仅记录计时，切换应用不会被拦截。</small></section>
-<section id=more><h2>我的日程</h2><p id=summary></p><div id=cloud><b>私有同步</b><p id=syncInfo class=muted>本机模式 · 未连接</p>
+<section id=more><h2>我的日程</h2><p id=summary></p><hr><h2>学习提醒</h2><label>提前提醒<select id=lead><option value=5>5 分钟</option><option value=10>10 分钟</option><option value=15>15 分钟</option></select></label><button class=blue id=bellBtn onclick="bellToggle()">开启并试听</button> <button onclick="exportEvents()">导出日历提醒</button><p class=muted>前台在提前和开始时响铃，刷新后需重新开启。锁屏提醒请导入系统日历。导出未来 14 天日程（北京时间），不含考试倒计时，重排后需替换旧日历。</p><div id=cloud><b>私有同步</b><p id=syncInfo class=muted>本机模式 · 未连接</p>
 <details id=connectBox><summary>连接 GitHub 私有仓库</summary>
 <p class=muted>仅支持 AOT1314/DayPlan-Data 私有仓库。同步任务、作息、考试和统计。版本历史会保留旧数据。请只在自己的设备使用。</p>
 <a target=_blank rel=noopener href="https://github.com/settings/personal-access-tokens/new">创建细粒度令牌</a>
@@ -333,9 +333,9 @@ $('line').innerHTML=(past.length?'<details id=history '+(showPast?'open':'')+' o
 $('warning').textContent=[...miss.map(t=>t.name+' 还差 '+t.left+' 分钟，请调整截止日或作息'),short?'当日剩余空档只能预留 '+(60-short)+' 分钟自由时间':'',risk?risk+' 项任务距截止不足 15 分钟':''].filter(Boolean).join('；');
 $('notice').textContent=!off&&db.rollNote&&db.rollDay===date()?db.rollNote:''
 for(let k=0;k<3;k++)$('filter'+k).className=k===filterMode?'active':''
-let done=ts.filter(t=>t.time?t.days.includes(day):t.done>=t.m).length;
-$('count').textContent=done+' / '+ts.length;$('bar').value=done/(ts.length||1);
-$('list').innerHTML=ts.map((t,i)=>filterMode===2&&!t.dates||filterMode===1&&(t.dates||(t.time?t.days.includes(day):t.done>=t.m))?'':'<div class=item><button class=grow onclick="edit('+i+')">'+esc(t.name)+'<small>'+t.cat+' · '+t.day.slice(5)+' '+(t.time?t.time+' '+t.rep:(t.limit||'23:59')+' 截止 · '+t.done+'/'+t.m+' 分钟')+'</small></button><button onclick="toggle('+i+')">'+((t.time?t.days.includes(day):t.done===t.m)?'撤销':'完成')+'</button></div>').join('')||'<p class=muted>这个分类下暂无项目</p>';extra()}
+let visible=ts.filter(t=>!t.archived);let done=visible.filter(t=>t.time?t.days.includes(day):t.done>=t.m).length;
+$('count').textContent=done+' / '+visible.length;$('bar').value=done/(visible.length||1);
+$('list').innerHTML=ts.map((t,i)=>t.archived||filterMode===2&&!t.dates||filterMode===1&&(t.dates||(t.time?t.days.includes(day):t.done>=t.m))?'':'<div class=item><button class=grow onclick="edit('+i+')">'+esc(t.name)+'<small>'+t.cat+' · '+t.day.slice(5)+' '+(t.time?t.time+' '+t.rep:(t.limit||'23:59')+' 截止 · '+t.done+'/'+t.m+' 分钟')+'</small></button><button onclick="toggle('+i+')">'+((t.time?t.days.includes(day):t.done===t.m)?'撤销':'完成')+'</button></div>').join('')||'<p class=muted>这个分类下暂无项目</p>';extra()}
 function check(j){let x=rows[j],t=db.tasks[x.i];if(t.time)return toggle(x.i);t.prev=t.done;t.done+=x.end-x.s;if(!off){let long=x.streak>85;db.recent={day:date(),end:now(),chain:long?0:x.streak,subject:x.subject,same:x.subjectMinutes};db.base=Math.min(1440,now()+(long?25:10))}save()}
 function toggle(i){let t=db.tasks[i],day=date(off);if(t.time){if(!occurs(t,day))return alert('请在该活动当天勾选');t.days=t.days.includes(day)?t.days.filter(x=>x!==day):t.days.concat(day)}else{if(t.done===t.m){t.done=t.prev||0;t.prev=0;db.base=now()}else {t.prev=t.done;t.done=t.m}}save()}
 function openForm(title,body,fn){$('form').innerHTML='<h2>'+title+'</h2>'+body+'<div class=row><button type=button onclick="modal.close()">取消</button><button class="grow blue">保存</button></div>';$('form').onsubmit=e=>{e.preventDefault();if(fn()!==false){$('modal').close();save()}};$('modal').showModal()}
@@ -370,7 +370,7 @@ let timerState=JSON.parse(localStorage.focus3||'null')||{duration:25,remain:1500
 $('lengths').value=timerState.duration
 function extra(){
 let old=$('subject').value
-$('subject').innerHTML='<option>自由专注</option>'+db.tasks.filter(t=>t.time||t.done<t.m).map(t=>'<option>'+esc(t.name)+'</option>').join('')
+$('subject').innerHTML='<option>自由专注</option>'+db.tasks.filter(t=>!t.archived&&(t.time||t.done<t.m)).map(t=>'<option>'+esc(t.name)+'</option>').join('')
 if([...$('subject').options].some(x=>x.value===old))$('subject').value=old
 let log=db.log||{},week=Array.from({length:7},(_,i)=>log[date(-i)]||0).reduce((a,b)=>a+b,0)
 $('stats').textContent='今日已专注 '+(log[date()]||0)+' 分钟 · 近 7 天 '+week+' 分钟'
@@ -558,5 +558,50 @@ if(previewState!==JSON.stringify([db,$('answer').value])){previewAI();$('aiNote'
 try{let p=proposal();db.tasks=p.tasks;db.base=now();off=Array.from({length:7},(_,i)=>date(i)).indexOf(p.changes[0].item.day);save();clearPreview();$('answer').value='';$('handoff').hidden=true;$('wish').value='';tab(0)}
 catch(e){clearPreview();$('aiNote').textContent=e.message}
 }
+function calendarText(events,lead){
+const clean=s=>s.replaceAll('\\','\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c)
+const stamp=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DayPlan//Study Calendar//ZH','CALSCALE:GREGORIAN']
+for(let {day,time,m,name} of events){
+let start=new Date(day+'T'+time+':00+08:00'),end=new Date(+start+m*60000)
+let key=0;for(let c of name)key=(key*31+c.codePointAt(0))>>>0
+lines.push('BEGIN:VEVENT','UID:'+stamp(start)+'-'+key+'@dayplan.local','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),'DTEND:'+stamp(end),'SUMMARY:'+clean(name),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean(name),'TRIGGER:-PT'+lead+'M','END:VALARM','END:VEVENT')
+}
+lines.push('END:VCALENDAR')
+return lines.map(s=>{let out='',n=0;for(let ch of s){let size=new TextEncoder().encode(ch).length;if(n+size>74){out+='\r\n ';n=1}out+=ch;n+=size}return out}).join('\r\n')+'\r\n'
+}
+let speaker=null,seenAlerts=new Set()
+function chime(){
+if(!speaker)return
+speaker.resume().catch(()=>{})
+for(let [i,f] of [784,988,1175].entries()){
+let osc=speaker.createOscillator(),gain=speaker.createGain(),at=speaker.currentTime+i*.19
+osc.frequency.value=f;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.12,at+.02);gain.gain.exponentialRampToValueAtTime(.0001,at+.45)
+osc.connect(gain);gain.connect(speaker.destination);osc.start(at);osc.stop(at+.46)
+}}
+function bellToggle(){
+if(speaker){speaker.close();speaker=null;$('bellBtn').textContent='开启并试听';return}
+try{speaker=new AudioContext();chime();$('bellBtn').textContent='关闭前台响铃';bellCheck()}catch{$('bellBtn').textContent='无法播放，请用日历'}
+}
+function bellCheck(){
+if(!speaker||document.hidden)return
+let prev=off,items
+try{off=0;items=schedule()[0]}finally{off=prev}
+let hits=[]
+for(let t of items){
+let delta=t.s-now(),key=date()+t.name+t.s+delta
+if(t.i==null||t.days?.includes(date())||![0,Number($('lead').value)].includes(delta)||seenAlerts.has(key))continue
+seenAlerts.add(key);hits.push((delta?'还有 '+delta+' 分钟 · ':'现在开始 · ')+t.name)
+}
+if(hits.length){$('bellText').textContent=hits.join(' / ');$('bellBanner').hidden=false;chime()}
+}
+function exportEvents(){
+let prev=off,items=[]
+try{for(off=0;off<14;off++)for(let t of schedule()[0])if(t.i!=null&&!t.days?.includes(date(off))&&(off||t.s>now()))items.push({day:date(off),time:fmt(t.s),m:t.end-t.s,name:t.name})}finally{off=prev}
+if(!items.length)return alert('未来 14 天没有可导出的安排，请检查同步。')
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([calendarText(items,+$('lead').value)],{type:'text/calendar;charset=utf-8'}));a.download='DayPlan-'+date()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+setInterval(bellCheck,10000)
+document.addEventListener('visibilitychange',bellCheck)
 setInterval(tick,500);refreshDay();tick();tab(0)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('status').textContent='可离线使用').catch(()=>$('status').textContent='离线缓存未启用');</script></html>
