@@ -1,1 +1,48 @@
-{"name":"DayPlan 日程","short_name":"DayPlan","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f6fb","theme_color":"#e4ecff","icons":[{"src":"192.png","sizes":"192x192","type":"image/png"},{"src":"512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "./",
+  "name": "Neural · 日程与知识空间",
+  "short_name": "Neural",
+  "description": "日程、专注、笔记、知识星图与复习",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "neural/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "neural/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "neural/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "今日日程",
+      "url": "./?action=planner"
+    },
+    {
+      "name": "新建笔记",
+      "url": "./?action=write"
+    },
+    {
+      "name": "知识星图",
+      "url": "./?action=atlas"
+    },
+    {
+      "name": "复习计划",
+      "url": "./?action=review"
+    }
+  ]
+}

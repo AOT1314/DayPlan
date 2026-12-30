@@ -1,0 +1,121 @@
+.dayPreview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 15px;
+}
+.dayPreview .peek {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  gap: 13px;
+  justify-content: flex-start;
+}
+.peek span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.peek strong {
+  font-size: 1.03rem;
+  font-weight: 590;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.peek span > small {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.peek .dateBadge {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  height: 45px;
+  width: 45px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  flex: none;
+  background: var(--paper);
+}
+.peek .dateBadge small {
+  font-size: 0.71rem;
+  color: #ec4642;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.dateBadge b {
+  font-size: 1.26rem;
+  line-height: 1.12;
+  letter-spacing: -0.8px;
+  font-weight: 500;
+}
+.dayPreview .addSlot {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+}
+#scheduleWindow {
+  border: 0;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  color-scheme: light dark;
+}
+#scheduleWindow[hidden] {
+  display: none !important;
+}
+.page5 main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.page5 .intro {
+  flex-shrink: 0;
+}
+.prefs .syncPhase:first-child {
+  padding-top: 15px;
+  border: none;
+}
+@media (max-width: 760px) {
+  .page5 main {
+    padding: 0 13px calc(80px + env(safe-area-inset-bottom));
+  }
+  .page5 .intro {
+    min-height: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+  }
+  .page5 .headline {
+    padding-top: 0;
+    width: 100%;
+    justify-content: center;
+  }
+  .page5 .headline h1 {
+    font-size: 1.14rem;
+    line-height: 42px;
+    letter-spacing: -0.04em;
+  }
+  .page5 .toolbar,
+  .page5 .headline .tool {
+    top: calc(10px + env(safe-area-inset-top));
+  }
+  .bottom button {
+    min-width: 0;
+  }
+  .readerTools button {
+    padding-inline: 6px;
+    min-width: 30px;
+  }
+}
