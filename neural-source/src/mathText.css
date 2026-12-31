@@ -1,0 +1,33 @@
+.mathIntegral {
+  display: inline-grid;
+  grid-template-rows: 1em 1em;
+  vertical-align: middle;
+  margin: 0.15em 0.08em;
+  white-space: nowrap;
+  line-height: 1;
+  font-family: "Cambria Math", "Times New Roman", serif;
+}
+.mathIntegral > span {
+  grid-row: 1/3;
+  font-size: 1.85em;
+  align-self: center;
+}
+.mathIntegral > sup,
+.mathIntegral > sub,
+.mathPower > sup,
+.mathPower > sub {
+  font-size: 0.75em;
+  position: static;
+  line-height: 1;
+}
+.mathIntegral > sup,
+.mathIntegral > sub {
+  grid-column: 2;
+  align-self: center;
+}
+.mathIntegral > sub {
+  justify-self: start;
+}
+.mathPower {
+  white-space: nowrap;
+}

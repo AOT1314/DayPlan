@@ -1,3 +1,4 @@
+import { mathText } from "./mathText";
 import {
   planner,
   readSpace,
@@ -609,7 +610,7 @@ export default function Desk({
                   ) : (
                     <>
                       <span className="meta">{when(n)}</span>
-                      {n.body.slice(0, 120)}
+                      {mathText(n.body.slice(0, 120))}
                     </>
                   )}
                 </small>
@@ -716,7 +717,7 @@ export default function Desk({
                   {p}
                 </pre>
               ) : (
-                <p key={i}>{p}</p>
+                <p key={i}>{mathText(p)}</p>
               ),
             )}
           <div className="wrap tags">
@@ -747,7 +748,7 @@ export default function Desk({
               <CalendarClock size={17} />
               下次复习　{dateLabel(n.due)}
             </button>
-            {n.question && <p>{n.question}</p>}
+            {n.question && <p>{mathText(n.question)}</p>}
           </div>
           {data.notes.some((x) => related(n, x)) && (
             <div className="stack references">
@@ -1128,7 +1129,7 @@ export default function Desk({
                           <strong>{n.title}</strong>
                           <small>
                             <span className="meta">{when(n)}</span>
-                            {n.body.slice(0, 90)}
+                            {mathText(n.body.slice(0, 90))}
                           </small>
                           {!cid && (
                             <small className="folderline">
@@ -1371,10 +1372,10 @@ export default function Desk({
               <small>
                 {by(current.course).name}　/　{current.title}
               </small>
-              <h2>{current.question || current.title}</h2>
+              <h2>{mathText(current.question || current.title)}</h2>
               {revealed ? (
                 <>
-                  <pre>{current.body}</pre>
+                  <pre>{mathText(current.body)}</pre>
                   <h3>记得怎么样？</h3>
                   <div className="grades">
                     {["忘记了", "有印象", "已掌握"].map((g, i) => (
