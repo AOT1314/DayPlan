@@ -3,6 +3,7 @@ export type Note = {
   id: string;
   title: string;
   body: string;
+  images?: string[];
   course: string;
   tags: string[];
   question: string;
@@ -63,6 +64,15 @@ export function valid(d: any): d is Space {
         str(n.title, 100) &&
         n.title.trim() &&
         str(n.body) &&
+        (n.images === undefined ||
+          (Array.isArray(n.images) &&
+            n.images.length <= 12 &&
+            n.images.every(
+              (s: unknown) =>
+                typeof s === "string" &&
+                s.length <= 300000 &&
+                /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(s),
+            ))) &&
         (n.source === undefined ||
           (n.source &&
             str(n.source.file, 255) &&

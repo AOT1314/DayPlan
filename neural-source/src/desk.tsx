@@ -1,4 +1,5 @@
 import { mathText } from "./mathText";
+import { Photos, compressPhoto } from "./photos";
 import {
   planner,
   readSpace,
@@ -110,24 +111,33 @@ function when(n: Note) {
 }
 const newID = () => crypto.randomUUID();
 function Editor({
+  budget,
   note,
   courses,
   save,
   toast,
 }: {
   note: Note;
+  budget: number;
   courses: Course[];
   save: (n: Note) => void;
   toast: (s: string) => void;
 }) {
   const [title, t] = useState(note.title),
     [body, b] = useState(note.body);
+  const [images, setImages] = useState(note.images || []),
+    [loading, load] = useState(false);
+  const left =
+    budget -
+    images.reduce((a, s) => a + s.length + 3, 0) -
+    new Blob([JSON.stringify(body), JSON.stringify(title)]).size;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const val = (k: string) => String(f.get(k) || "").trim();
-    if (!body.trim() || !title.trim()) {
-      toast("请填写标题和正文");
+    if (loading) return toast("图片处理中，请稍候");
+    if ((!body.trim() && !images.length) || !title.trim()) {
+      toast("请填写标题，再写正文或添加图片");
       return;
     }
     const tags = [
@@ -146,6 +156,7 @@ function Editor({
       id: note.id || newID(),
       title: title.trim(),
       body: body.trim(),
+      images: images.length ? images : undefined,
       tags,
       course: val("course"),
       question: val("question"),
@@ -174,11 +185,63 @@ function Editor({
           rows={9}
           maxLength={50000}
           placeholder="记录要点、例题或代码…"
-          required
+          required={!images.length}
           value={body}
           onChange={(e) => b(e.target.value)}
         />
       </label>
+      <div>
+        <label className="link file">
+          <Upload size={16} />
+          {loading ? "正在处理图片…" : "添加图片"}
+          <input
+            hidden
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={loading}
+            onChange={async (e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = "";
+              if (!files.length) return;
+              if (images.length + files.length > 12)
+                return toast("每篇最多添加 12 张图片");
+              load(true);
+              const next = [...images];
+              let remaining = left;
+              try {
+                for (const file of files) {
+                  const photo = await compressPhoto(file);
+                  if (photo.length + 3 > remaining)
+                    throw Error("空间不足，未添加剩余图片");
+                  remaining -= photo.length + 3;
+                  next.push(photo);
+                }
+              } catch (err) {
+                toast(
+                  err instanceof Error && err.message.startsWith("空间")
+                    ? err.message
+                    : "图片无法读取，请尝试 JPG 或 PNG 格式",
+                );
+              } finally {
+                setImages(next);
+                load(false);
+              }
+            }}
+          />
+        </label>
+        <small>
+          自动压缩 · 笔记空间约剩 {Math.max(0, Math.floor(left / 1000))} KB
+        </small>
+        <Photos
+          images={images}
+          remove={
+            loading
+              ? undefined
+              : (i) => setImages(images.filter((_, j) => j !== i))
+          }
+        />
+      </div>
       <div className="between">
         <label className="link file">
           <Upload size={16} />
@@ -720,6 +783,7 @@ export default function Desk({
                 <p key={i}>{mathText(p)}</p>
               ),
             )}
+          <Photos images={n.images} />
           <div className="wrap tags">
             {n.tags.map((t) => (
               <button
@@ -1317,6 +1381,15 @@ export default function Desk({
           )}
           {modal === "edit" && current && (
             <Editor
+              budget={
+                1699000 -
+                new Blob([
+                  JSON.stringify({
+                    ...d,
+                    notes: d.notes.filter((n) => n.id !== current.id),
+                  }),
+                ]).size
+              }
               note={current}
               courses={d.courses}
               toast={toast}
@@ -1376,6 +1449,7 @@ export default function Desk({
               {revealed ? (
                 <>
                   <pre>{mathText(current.body)}</pre>
+                  <Photos images={current.images} />
                   <h3>记得怎么样？</h3>
                   <div className="grades">
                     {["忘记了", "有印象", "已掌握"].map((g, i) => (
