@@ -15,7 +15,7 @@ let last
 function tick(){let s=Math.ceil((Date.parse('2027-01-01T00:00:00+08:00')-Date.now())/1000);document.querySelector('#clock').textContent=s>0?'北京时间 · 距跨年 '+[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':'):'HAPPY NEW YEAR';if(last>0&&s<=0)show();last=s}tick();setInterval(tick,500)
 function show(){for(let i=0;i<7;i++)setTimeout(()=>burst(w*(.1+rand()*.8),h*(.08+rand()*.5)),i*330)}
 function scene(title,copy,actions,input=''){card.innerHTML='<h2>'+title+'</h2><p>'+copy+'</p>'+input+'<section></section><div id="info" role="status"></div>';for(let [name,fn] of Object.entries(actions)){let b=document.createElement('button');b.textContent=name;b.onclick=fn;card.querySelector('section').append(b)}}
-function home(){scene('这一朵，送给你','隔着屏幕，借你一小片夜空。<br>数到三，我们一起放烟花。',{'拆开来信':memory,'匿名说':letter,'抽一支新年签':draw,'复制链接':async()=>{try{await navigator.clipboard.writeText(location.href);info.textContent='已复制，去 QQ 粘贴给好友吧'}catch{prompt('长按复制',location.href)}}})}
+function home(){scene('这一朵，送给你','隔着屏幕，借你一小片夜空。<br>数到三，我们一起放烟花。',{'拆开来信':memory,'匿名说':letter,'抽一支新年签':draw})}
 function memory(){let a={};for(let [key,line] of Object.entries({成长:'有些当时要鼓起勇气做的事，<br>如今你已经可以笑着讲给别人听了。',遗憾:'如果那天没能好好道别，<br>今晚这朵烟花，就替你把话说完。',幸运:'幸好这一年，我们有过交集。<br>明年也请多多关照。',坚持:'那些没人问你累不累的日子，<br>你也一步一步走过来了。',热爱:'愿你明年聊起喜欢的事，<br>还是会忘记看时间。'}))a[key]=()=>scene('致 2026 的你',line,{'许个愿':wish,'回到星空':home});scene('回望 2026','如果只留一个词，你会选哪个？',a)}
 const box='<textarea maxlength="180" placeholder="写在这里，最多 180 字" aria-label="写下心里话"></textarea>'
 function wish(){scene('悄悄许个愿','愿望只留在这一刻，不会上传。',{'放飞愿望':()=>{if(!card.querySelector('textarea').value.trim())return;show();scene('新年快乐','愿明年的某个普通下午，<br>你忽然发现，今晚的愿望实现了。',{'匿名说':letter,'再放一次烟花':show,'返回':home})},'返回':home},box)}
