@@ -19,7 +19,7 @@ function home(){scene('这一朵，送给你','隔着屏幕，借你一小片夜
 function memory(){let a={};for(let [key,line] of Object.entries({成长:'有些当时要鼓起勇气做的事，<br>如今你已经可以笑着讲给别人听了。',遗憾:'如果那天没能好好道别，<br>今晚这朵烟花，就替你把话说完。',幸运:'幸好这一年，我们有过交集。<br>明年也请多多关照。',坚持:'那些没人问你累不累的日子，<br>你也一步一步走过来了。',热爱:'愿你明年聊起喜欢的事，<br>还是会忘记看时间。'}))a[key]=()=>scene('致 2026 的你',line,{'许个愿':wish,'回到星空':home});scene('回望 2026','如果只留一个词，你会选哪个？',a)}
 const box='<textarea maxlength="180" placeholder="写在这里，最多 180 字" aria-label="写下心里话"></textarea>'
 function wish(){scene('悄悄许个愿','愿望只留在这一刻，不会上传。',{'放飞愿望':()=>{if(!card.querySelector('textarea').value.trim())return;show();scene('新年快乐','愿明年的某个普通下午，<br>你忽然发现，今晚的愿望实现了。',{'匿名说':letter,'再放一次烟花':show,'返回':home})},'返回':home},box)}
-function letter(){scene('匿名说','信箱在另一个站点，部分网络可能无法打开。<br>打开后点「匿名说」，看到「已投递」才算送达。',{'打开信箱':()=>location.href='https://star-letter-27-wzx9.breathtakingslug6.chatgpt.site/','返回':home})}
+function letter(){location.href='https://v.wjx.cn/vm/mBKop5m.aspx'}
 function draw(){let [title,line]=[['相逢','愿你想见的人，也在查来见你的车票。'],['如愿','愿你刷新成绩的那一秒，忍不住笑出声。'],['自在','愿你有说走就走的周末，也有睡到自然醒的早晨。'],['勇气','愿那句打了又删的话，等到合适的发送时刻。']][Math.floor(rand()*4)];scene('新年签 · '+title,line,{'再抽一次':draw,'返回':home});burst(w*.75,h*.22)}
 home();burst(w*.19,h*.22);setTimeout(()=>burst(w*.81,h*.16),550)
 </script></html>
