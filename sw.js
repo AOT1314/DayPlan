@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const parent = new URL(scope);
 const prefix = "neural-pwa-" + scope + "-";
-const release = prefix + "calendar-20270101-v2";
+const release = prefix + "feed-20270101-v3";
 const entries = ["neural/app.js","neural/dep-LQXAYRRD.js","neural/dep-I2CWHBBJ.js","neural/app.css","planner.html","manifest.webmanifest","neural/180.png","neural/192.png","neural/512.png","index.html"];
 const url = (p) => new URL(p, scope).href;
 const core = new Set(entries.map(url));
