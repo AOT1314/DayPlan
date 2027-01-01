@@ -83,7 +83,21 @@ body.inDesk{background:transparent;max-width:none;min-height:100vh;padding:0 1px
 <aside><section id=entry><h2>快速安排</h2><form onsubmit="quick();return false"><input required id=q placeholder="例如：完成 5 道 C 语言题"><label>截止时间（DDL）<input type=datetime-local required id=ddl></label><small id=estimate></small><button class=blue style="width:100%">自动排入日程</button></form><button style="width:100%;margin-top:10px" onclick="edit()">＋ 固定课程 / 自定义任务</button><button class=blue style="width:100%;margin-top:10px" onclick="courses()">导入课表</button></section>
 <section id=tasks><div class=row><b>任务清单</b><small id=count></small></div><progress id=bar></progress><div id=filters><button id=filter0 onclick="switchFilter(0)">全部</button><button id=filter1 onclick="switchFilter(1)">待办</button><button id=filter2 onclick="switchFilter(2)">课程</button></div><div id=list></div></section>
 <section id=focus><div class=row><b>专注计时</b><select id=lengths onchange="resetTimer()"><option>25</option><option>50</option><option>10</option><option>5</option></select> 分钟</div><select style="width:100%;margin-top:15px" id=subject></select><progress hidden id=elapsed value=0></progress><div class=dial id=dial><b id=clock>25:00</b></div><div class=row><button class=blue id=play onclick="timer()">开始</button><button onclick="resetTimer()">重置</button></div><p id=stats class=muted></p><small>仅记录计时，切换应用不会被拦截。</small></section>
-<section id=more><h2>我的日程</h2><p id=summary></p><hr><h2>学习提醒</h2><label>提前提醒<select id=lead><option value=5>5 分钟</option><option value=10>10 分钟</option><option value=15>15 分钟</option></select></label><button class=blue id=bellBtn onclick="bellToggle()">开启并试听</button> <button onclick="exportEvents()">导出日历提醒</button><div hidden id="calendarResult" role="status" aria-live="polite"></div><section id="feedBox" style="border-top:1px solid #aaa5;margin-top:14px;padding-top:10px"><h3>订阅系统日历</h3><p class=muted>仅在一台常用设备上开启。未来 14 天的日程名称、时间和提醒将同步到订阅服务。持链接者可读，请勿转发。苹果日历定期刷新。</p><button id="feedEnable" onclick="feedStart()">开启订阅</button><div id="feedControls" hidden><a id="feedOpen" hidden style="color:inherit;text-decoration:underline">在苹果日历中订阅</a> <button id="feedCopy" onclick="feedCopyLink()">复制订阅地址</button><button onclick="feedPush(true)">立即更新</button><button onclick="feedStop()">停用并删除订阅</button></div><p class=muted role=status id="feedStatus"></p></section><p class=muted>前台在提前和开始时响铃，刷新后需重新开启。锁屏提醒请导入系统日历。导出未来 14 天日程（北京时间），不含考试倒计时，重排后需替换旧日历。</p><div id=cloud><b>私有同步</b><p id=syncInfo class=muted>本机模式 · 未连接</p>
+<section id=more><h2>我的日程</h2><p id=summary></p><hr><h2>学习提醒</h2><label>提前提醒<select id=lead><option value=5>5 分钟</option><option value=10>10 分钟</option><option value=15>15 分钟</option></select></label><button class=blue id=bellBtn onclick="bellToggle()">开启并试听</button> <button onclick="exportEvents()">导出日历提醒</button><div hidden id="calendarResult" role="status" aria-live="polite"></div><section style="border-top:1px solid #aaa5;margin-top:14px;padding-top:10px"><h3>iPhone 快捷指令</h3>
+<p id="shortcutStatus" class=muted role=status>连接私人同步后，自动更新未来 14 天清单。</p>
+<details><summary style="padding:12px 0;font-weight:600">首次配置 · Neural日历</summary>
+<p>① 在系统日历新建专用日历「Neural」。在快捷指令中新建「Neural日历」。</p>
+<p>② 添加「获取 URL 内容」，使用 GET，粘贴下方地址。</p>
+<p id="shortcutURL" style="word-break:break-all;user-select:text;font-size:13px">https://api.github.com/repos/AOT1314/DayPlan-Data/contents/Neural/calendar.json</p>
+<button id="shortcutCopy" onclick="copyShortcutURL()">复制清单地址</button>
+<p>展开请求头，添加以下两项。将占位文字替换为仅授权 DayPlan-Data 的 <a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Neural-Calendar&amp;contents=read">GitHub 细粒度只读令牌</a>（Contents 只读）。令牌仅填在自己的快捷指令中，不要分享指令。</p>
+<p style="user-select:text;overflow-wrap:anywhere">Accept<br>application/vnd.github.raw+json<br><br>Authorization<br>Bearer 你的只读令牌</p>
+<p>③「从输入中获取词典」→「获取词典值」填 events →「重复每一项」。</p>
+<p>④ 循环内从同一个「重复项目」分别取 title、start、end 三个词典值，设为标题、开始、结束。日期可用「从输入中获取日期」转换。</p>
+<p>⑤「查找日历日程」同时匹配日历为 Neural、标题为标题变量、开始日期为开始变量。对结果计数，如果为 0，且开始晚于当前日期，才「添加新日程」。选择上述标题和起止日期、Neural 日历、提前 5 分钟提醒，关闭显示编写表单。</p>
+<p>⑥ 首次运行授权并核对日程。快捷指令 → 自动化 → 特定时间 → 每天 07:30 → 立即运行 → Neural日历。</p>
+<p class=muted>只补新增，不删除原日程。改期后请手动删除旧时段。上方提前量仅用于导出和前台响铃。清单在 Neural 打开并完成私人同步后更新。</p></details>
+<p><a style="color:inherit;text-decoration:underline" href="shortcuts://run-shortcut?name=Neural%E6%97%A5%E5%8E%86">运行「Neural日历」</a></p></section><p class=muted>前台在提前和开始时响铃，刷新后需重新开启。锁屏提醒请导入系统日历。导出未来 14 天日程（北京时间），不含考试倒计时，重排后需替换旧日历。</p><div id=cloud><b>私有同步</b><p id=syncInfo class=muted>本机模式 · 未连接</p>
 <details id=connectBox><summary>连接 GitHub 私有仓库</summary>
 <p class=muted>仅支持 AOT1314/DayPlan-Data 私有仓库。同步任务、作息、考试和统计。笔记同步需在 Neural 空间设置中另行开启。版本历史会保留旧数据。请只在自己的设备使用。</p>
 <a target=_blank rel=noopener href="https://github.com/settings/personal-access-tokens/new">创建细粒度令牌</a>
@@ -340,7 +354,7 @@ let stripe=done?'#29ad94':x.conflict?'#f18c48':x.rep==='课表'?'#9075da':x.cat=
 let sub=[x.conflict?'时间冲突':'',done?'已完成':live?'进行中':'',x.rep==='课表'?'课程':x.time?x.cat:x.source?'已顺延':'自动 · '+x.cat,(x.end-x.s)+' 分钟'].filter(Boolean).join(' · ')
 return '<div id="slot'+j+'" class="item '+(live?'live ':'')+(done?'passed ':'')+(rest?'rest':'')+'"><time>'+fmt(x.s)+(rest?'':'<small>'+fmt(x.end)+'</small>')+'</time>'+(rest?'<span>'+esc(x.name)+' · '+(x.end-x.s)+' 分钟</span><span class=gap></span>':'<div class=block style="--stripe:'+stripe+'"><button class=grow onclick="edit('+x.i+')">'+esc(x.name)+'<small>'+esc(sub)+'</small></button><button class=check aria-label="'+(done?'撤销':'完成')+esc(x.name)+'" onclick="check('+j+')"><span>'+(done?'✓':'')+'</span></button></div>')+'</div>'
 }
-function render(){queueMicrotask(queueFeed); queueMicrotask(()=>{if(window.neuralPlanner)updateDesk()}); if(lastReplan&&lastReplan.after!==JSON.stringify(db)){$('replanResult').hidden=true;lastReplan=null} $('roll').checked=db.roll!==false;
+function render(){ queueMicrotask(()=>{if(window.neuralPlanner)updateDesk()}); if(lastReplan&&lastReplan.after!==JSON.stringify(db)){$('replanResult').hidden=true;lastReplan=null} $('roll').checked=db.roll!==false;
 if(db.day!==date()){db.day=date();db.base=now()}
 let day=date(off),d=new Date(day+'T12:00'),start=Math.floor(off/7)*7,ts=db.tasks;
 $('month').textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月';
@@ -524,7 +538,7 @@ const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c
 async function api(path='',body){
 let id=epoch
 if(!token)throw Error('已断开')
-if(!['','/contents/plan.json','/contents/inbox.json'].includes(path))throw Error('仓库路径错误')
+if(!['','/contents/plan.json','/contents/inbox.json',shortcutPath].includes(path))throw Error('仓库路径错误')
 let r=await fetch('https://api.github.com/repos/AOT1314/DayPlan-Data'+path,{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},method:body?'PUT':'GET',body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)})
 if(epoch!==id)throw Error('已断开')
 if(!body&&path&&r.status===404)return null
@@ -578,7 +592,7 @@ rev=r.content.sha
 }
 localStorage.dpSnapshot=snapshot;localStorage.dpRevision=rev
 info('已同步 · '+fmt(now())+' · 前台每分钟检查','已同步','#149063')
-if(pack(db)!==snapshot)queueSync()
+if(pack(db)!==snapshot)queueSync();else await shortcutSync(snapshot)
 }catch(e){if(id===epoch)info('同步未完成 · '+e.message+' · 本机数据保留')}
 finally{busy=false;if(again){again=false;queueSync()}}
 }
@@ -824,71 +838,33 @@ function calendarItems(){
 let prev=off,items=[]
 try{for(off=0;off<14;off++)for(let t of schedule()[0])if(t.i!=null&&!t.days?.includes(date(off))&&(off||t.s>now()))items.push({day:date(off),time:fmt(t.s),m:t.end-t.s,name:t.name})}finally{off=prev}
 return items}
-const feedHost='https://neural-calendar-k7v2p9.breathtakingslug6.chatgpt.site',feedStore='neural.calendar.v1'
-let feed=JSON.parse(localStorage.getItem(feedStore)||'null'),feedLast='',feedBusy=false,feedTimer
-function feedShow(msg){
- $('feedStatus').textContent=msg
- $('feedControls').hidden=!feed
- $('feedEnable').hidden=!!feed
- $('feedOpen').hidden=$('feedCopy').hidden=!feed?.id
- if(feed?.id)$('feedOpen').href=feedHost.replace('https:','webcal:')+'/'+feed.id+'.ics'
- else $('feedOpen').removeAttribute('href')
+const shortcutPath='/contents/Neural/calendar.json'
+let shortcutCache=''
+function shortcutData(items){
+ const events=items.map(({day,time,m,name})=>{
+ const start=day+'T'+time+':00+08:00'
+ return {title:name,start,end:new Date(Date.parse(start)+(m+480)*60000).toISOString().slice(0,19)+'+08:00',minutes:m}
+ })
+ return {source:'Neural-v1',count:events.length,events}
 }
-async function feedCopyLink(){
- const link=feedHost+'/'+feed.id+'.ics'
- try{await navigator.clipboard.writeText(link);feedShow('已复制。请在系统日历中添加订阅日历。')}catch{prompt('请复制此地址',link)}
-}
-function feedStart(){
- if(feed)return
- feed={key:Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join(''),lead:+$('lead').value}
- try{localStorage.setItem(feedStore,JSON.stringify(feed))}catch{feed=null;feedShow('请允许本机存储后重试');return}
- feedPush(true)
-}
-async function feedSend(payload){
- const r=await fetch(feedHost+'/sync',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({key:feed.key,...payload}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)})
- if(!r.ok)throw Error('HTTP '+r.status)
- return r.text()
-}
-async function feedPush(force=false){
- if(!feed||feedBusy||!localStorage.getItem(feedStore))return
- feedBusy=true
- let stage="生成日程"
+async function shortcutSync(snapshot){
  try{
- const items=calendarItems(),lead=+$('lead').value,mark=JSON.stringify([items,lead])
- if(!force&&mark===feedLast)return
- feedShow('正在更新订阅…')
- const ics=calendarText(items,lead).replace('CALSCALE:GREGORIAN','CALSCALE:GREGORIAN\r\nX-WR-CALNAME:Neural 学习')
- stage="连接订阅服务"
- const id=await feedSend({ics})
- if(!/^[a-f0-9]{64}$/.test(id))throw Error()
- stage="读取订阅地址"
- const check=await fetch(feedHost+'/'+id+'.ics',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
- if(!check.ok)throw Error('HTTP '+check.status)
- if(!(await check.text()).startsWith('BEGIN:VCALENDAR'))throw Error()
- feed={...feed,id,lead}
- localStorage.setItem(feedStore,JSON.stringify(feed))
- feedLast=mark
- feedShow('已更新 '+items.length+' 个日程 · 提前 '+lead+' 分钟。首次请点上方链接订阅。')
- }catch(err){feedLast='';feedShow(stage+'失败（'+(/^HTTP \d+$/.test(err.message)?err.message:err.name)+'）。请点立即更新，或使用上方导出日历提醒。')}
- finally{feedBusy=false}
+ const data=shortcutData(calendarItems()),text=JSON.stringify(data)
+ if(text!==shortcutCache){
+ const old=await api(shortcutPath)
+ if(snapshot!==pack(db))return
+ if(old&&decode(old.content).source!=='Neural-v1')throw Error()
+ if(!old||JSON.stringify(decode(old.content))!==text)await api(shortcutPath,{message:'Refresh private calendar for Shortcuts',content:encode(text),sha:old?.sha})
+ shortcutCache=text
+ }
+ $('shortcutStatus').textContent='私人清单已就绪 · '+data.count+' 个日程。写入系统日历需要运行快捷指令。'
+ }catch{$('shortcutStatus').textContent='日历清单同步失败，请检查私人同步后重试。'}
 }
-async function feedStop(){
- if(feedBusy)return feedShow('正在同步，请稍后再停用。')
- if(!confirm('删除服务器上的日历并使此链接失效？原日程保留。'))return
- feedBusy=true
- try{if(await feedSend({remove:true})!=='ok')throw Error()
- localStorage.removeItem(feedStore);feed=null;feedLast='';feedShow('链接已失效，请在系统日历中取消订阅。')}
- catch{feedShow('尚未停用，请联网后重试。')}finally{feedBusy=false}
+function copyShortcutURL(){
+ const url=$('shortcutURL').textContent
+ navigator.clipboard?.writeText(url).then(()=>$('shortcutCopy').textContent='已复制地址').catch(()=>prompt('复制地址',url))
+ if(!navigator.clipboard)prompt('复制地址',url)
 }
-function queueFeed(){clearTimeout(feedTimer);if(feed)feedTimer=setTimeout(()=>feedPush(),2000)}
-if(feed)$('lead').value=feed.lead
-feedShow(feed?'正在检查更新…':'')
-$('lead').addEventListener('change',queueFeed)
-window.addEventListener('online',queueFeed)
-window.addEventListener('storage',e=>{if(e.key===feedStore&&!e.newValue){feed=null;feedShow('订阅已停用')}})
-setInterval(()=>{if(!document.hidden&&feed)feedPush()},60000)
-queueFeed()
-
 let calendarURL=''
 function exportEvents(){
 const box=$('calendarResult')
