@@ -845,27 +845,31 @@ function feedStart(){
  feedPush(true)
 }
 async function feedSend(payload){
- const r=await fetch(feedHost+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:feed.key,...payload}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)})
- if(!r.ok)throw Error()
+ const r=await fetch(feedHost+'/sync',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({key:feed.key,...payload}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error('HTTP '+r.status)
  return r.text()
 }
 async function feedPush(force=false){
  if(!feed||feedBusy||!localStorage.getItem(feedStore))return
  feedBusy=true
+ let stage="生成日程"
  try{
  const items=calendarItems(),lead=+$('lead').value,mark=JSON.stringify([items,lead])
  if(!force&&mark===feedLast)return
  feedShow('正在更新订阅…')
  const ics=calendarText(items,lead).replace('CALSCALE:GREGORIAN','CALSCALE:GREGORIAN\r\nX-WR-CALNAME:Neural 学习')
+ stage="连接订阅服务"
  const id=await feedSend({ics})
  if(!/^[a-f0-9]{64}$/.test(id))throw Error()
+ stage="读取订阅地址"
  const check=await fetch(feedHost+'/'+id+'.ics',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
- if(!check.ok||!(await check.text()).startsWith('BEGIN:VCALENDAR'))throw Error()
+ if(!check.ok)throw Error('HTTP '+check.status)
+ if(!(await check.text()).startsWith('BEGIN:VCALENDAR'))throw Error()
  feed={...feed,id,lead}
  localStorage.setItem(feedStore,JSON.stringify(feed))
  feedLast=mark
  feedShow('已更新 '+items.length+' 个日程 · 提前 '+lead+' 分钟。首次请点上方链接订阅。')
- }catch{feedLast='';feedShow('未能确认订阅地址可用。请换网络后点立即更新，或手动导出。若不再使用，请点停用。')}
+ }catch(err){feedLast='';feedShow(stage+'失败（'+(/^HTTP \d+$/.test(err.message)?err.message:err.name)+'）。请点立即更新，或使用上方导出日历提醒。')}
  finally{feedBusy=false}
 }
 async function feedStop(){
